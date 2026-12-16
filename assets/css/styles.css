@@ -2668,7 +2668,7 @@ figcaption.fig-caption,
   min-width: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
   gap: 0.8em;
   padding: clamp(4px, 1vw, 16px);
   color: var(--fg);
@@ -2681,7 +2681,7 @@ figcaption.fig-caption,
 .dg-legend span::before { content: ""; display: inline-block; width: 0.8em; height: 0.8em; margin-right: 0.45em; border-radius: 3px; background: var(--c); vertical-align: -0.05em; }
 .box { border: 1.5px solid var(--bc, var(--sys)); background: var(--bb, var(--sys-bg)); border-radius: 0.7em; padding: 0.6em 0.8em; min-width: 0; }
 .box b { display: block; color: var(--bf, var(--sys-fg)); font-weight: 700; }
-.box small { display: block; font-size: 0.86em; color: var(--subtext1); line-height: 1.35; }
+.box small { display: block; font-size: 0.9em; color: var(--subtext1); line-height: 1.35; }
 .is-exec { --bc: var(--exec); --bb: var(--exec-bg); --bf: var(--exec-fg); }
 .is-hum { --bc: var(--hum); --bb: var(--hum-bg); --bf: var(--hum-fg); }
 .is-sys { --bc: var(--sys); --bb: var(--sys-bg); --bf: var(--sys-fg); }
@@ -2710,7 +2710,7 @@ figcaption.fig-caption,
 .stat small { display: block; font-size: 0.86em; color: var(--subtext1); }
 
 /* Flujo en dos carriles: agente a la izquierda, persona a la derecha */
-.lanes { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 2.3em minmax(0, 1fr); gap: 0.55em 0.7em; list-style: none; margin: 0; padding: 0; }
+.lanes { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 2.3em minmax(0, 1fr); gap: 0.4em 0.7em; list-style: none; margin: 0; padding: 0; }
 .lanes::before { content: ""; position: absolute; top: 0.6em; bottom: 0.6em; left: 50%; border-left: 2px dashed #b8c2d0; }
 .lanes li { display: contents; }
 .num { grid-column: 2; align-self: center; justify-self: center; z-index: 1; width: 2em; height: 2em; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--bc); color: #fff; }
@@ -2756,23 +2756,19 @@ figcaption.fig-caption,
   .slide.is-board .slide-content { overflow: visible; }
   .slide-figure .shot img { aspect-ratio: auto; width: 100%; max-height: none; }
   .shot { flex: none; }
-  .slide-figure .cycle { aspect-ratio: auto; }
 }
 @media (max-width: 760px) {
-  .fronts, .fronts.is-even, .stages { grid-template-columns: minmax(0, 1fr); }
+  .stages { grid-template-columns: 1fr 1fr; }
   .stage h3 { min-height: 0; }
-  .steps { grid-template-columns: minmax(0, 1fr); gap: 1.35em; }
-  .steps > .box + .box::before { content: "↓"; left: 50%; top: -0.75em; }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8em 1.5em; }
+  .steps[style*="--n:4"] { grid-template-columns: 1fr 1fr; }
+  .steps:not([style*="--n:4"]) > .box:nth-child(3n + 1)::before, .steps[style*="--n:4"] > .box:nth-child(odd)::before { content: none; }
 }
 @media (max-width: 560px) {
   .vs, .bots, .stats { grid-template-columns: minmax(0, 1fr); }
   .parts { grid-template-columns: minmax(0, 1fr); }
   .split { grid-template-columns: minmax(0, 1fr); gap: 0.2em; }
   .split > span { text-align: left; font-weight: 600; margin-top: 0.4em; }
-  .lanes { grid-template-columns: 2.2em minmax(0, 1fr); }
-  .lanes::before { left: 1.1em; }
-  .num { grid-column: 1; }
-  .lanes .box, .lanes .is-hum .box { grid-column: 2; }
 }
 /* Celular horizontal: cada tarjeta desplaza su propio contenido */
 @media (max-height: 520px) and (orientation: landscape) {
@@ -2800,3 +2796,128 @@ figcaption.fig-caption,
 }
 .slide .slide-figure > .data-table-wrapper { height: auto; max-height: 100%; margin-block: auto; }
 .data-table td[data-label="Precio"] { white-space: nowrap; }
+
+/* Circuito de bloques (diapositiva 4) */
+.loop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.6em minmax(0, 1fr) 1.6em minmax(0, 1fr);
+  grid-template-areas: "b1 a1 b2 a2 b3" "a6 cx cx cx a3" "b6 a5 b5 a4 b4";
+  gap: 0.7em 0.5em;
+  align-items: stretch;
+}
+.loop .box { display: flex; flex-direction: column; justify-content: center; text-align: center; min-height: 6.2em; border-width: 2px; }
+.loop .box b { font-size: 1.08em; }
+.arr { place-self: center; font-size: 1.5em; line-height: 1; color: var(--subtext); }
+.ctx { grid-area: cx; margin: 0.5em 0; padding: 0.9em 1em; text-align: center; border: 2px dashed #8fa0b5; border-radius: 999px; background: #f7f9fc; }
+.ctx b { display: block; letter-spacing: 0.04em; }
+.ctx small { font-size: 0.88em; color: var(--subtext1); }
+.b1 { grid-area: b1; } .b2 { grid-area: b2; } .b3 { grid-area: b3; } .b4 { grid-area: b4; } .b5 { grid-area: b5; } .b6 { grid-area: b6; }
+.a1 { grid-area: a1; } .a2 { grid-area: a2; } .a3 { grid-area: a3; rotate: 90deg; } .a4 { grid-area: a4; rotate: 180deg; } .a5 { grid-area: a5; rotate: 180deg; } .a6 { grid-area: a6; rotate: -90deg; }
+@media (max-width: 560px) {
+  .loop {
+    grid-template-columns: minmax(0, 1fr) 1.4em minmax(0, 1fr);
+    grid-template-areas: "b1 a1 b2" "a6 . a2" "b6 . b3" "a5 . a3" "b5 a4 b4" "cx cx cx";
+    gap: 0.35em;
+  }
+  .loop .box { min-height: 5.4em; padding: 0.5em; }
+  .a2 { rotate: 90deg; }
+  .a5 { rotate: -90deg; }
+  .ctx { border-radius: 1em; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .loop { gap: 0.3em 0.4em; }
+  .loop .box { min-height: 0; }
+  .ctx { margin: 0; padding: 0.4em 1em; }
+}
+
+/* Los flujos intercalados ocupan menos alto: la letra parte de un tamaño mayor y fitDiagram la baja si hace falta */
+@media (min-width: 561px) {
+  .is-flow .dg { font-size: clamp(0.82rem, min(1.6vw, 3vh), 2.1rem); }
+  .is-flow .lanes { row-gap: 0.75em; }
+}
+/* Tablas en em dentro de un esquema */
+.tb { width: 100%; border-collapse: collapse; font-size: 0.95em; line-height: 1.3; }
+.tb th { padding: 0.45em 0.6em; text-align: left; background: #e8edf4; color: var(--accent); font-size: 0.86em; }
+.tb td { padding: 0.42em 0.6em; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.tb small { display: block; font-size: 0.88em; color: var(--subtext1); }
+.tb .total td { background: var(--hum-bg); border-bottom: 0; }
+.tb.is-money td:last-child, .tb.is-money th:last-child { text-align: right; white-space: nowrap; }
+.tb ~ .stages .box small, .tb.is-text { font-size: 0.88em; }
+.gantt { display: grid; grid-template-columns: minmax(11em, 1.5fr) repeat(4, minmax(0, 1fr)); gap: 0.35em 0.3em; align-items: center; font-size: 0.95em; }
+.gantt > b { text-align: center; font-size: 0.9em; color: var(--subtext1); }
+.gantt > span { grid-column: 1; }
+.gantt > i { height: 1.35em; border-radius: 0.4em; background: var(--bb); border: 1.5px solid var(--bc); }
+
+/* Ventanas angostas sin llegar a celular: la captura ocupa el alto que queda */
+@media (min-width: 561px) and (max-aspect-ratio: 1 / 1) and (max-width: 1000px) {
+  .slide:has(.shot) { align-content: stretch; align-items: stretch; grid-template-rows: auto minmax(240px, 1fr); }
+  .slide:has(.shot) .slide-figure { min-height: 0; overflow: hidden; }
+  .slide-figure .shot { flex: 1 1 0; }
+  .slide-figure .shot img { width: auto; max-width: 100%; max-height: 100%; }
+}
+/* Ventanas bajas */
+@media (max-height: 600px) and (min-width: 561px) {
+  .slide.is-board h2 { font-size: 1.2rem; margin-bottom: 0.15em; }
+  .slide.is-board .lead { font-size: 0.86rem; line-height: 1.3; }
+  .slide-kicker { margin-bottom: 4px; }
+  .dg { gap: 0.5em; padding: 2px; }
+  .is-refs .slide-references { font-size: 0.72rem; line-height: 1.35; }
+  .is-refs .slide-references li { margin-bottom: 0.3em; }
+}
+/* Celular: en los flujos, el esquema va antes que el texto */
+@media (max-width: 560px) {
+  .slide.is-flow { display: flex; flex-direction: column; gap: 6px; }
+  .slide.is-flow > *, .slide.is-flow .slide-content > * { flex: none; }
+  .slide.is-flow .slide-content { display: contents; }
+  .slide.is-flow .slide-kicker, .slide.is-flow h2 { margin: 0; padding-inline: 4px; }
+  .slide.is-flow .slide-figure { order: 2; padding: 6px; }
+  .slide.is-flow .dg { flex: none; }
+  .slide.is-flow .slide-list { order: 3; margin: 0; padding: 12px 12px 12px 30px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+  .is-flow .lanes { grid-template-columns: minmax(0, 1fr) 1.8em minmax(0, 1fr); column-gap: 0.35em; }
+  .is-flow .num { width: 1.7em; height: 1.7em; }
+  .is-flow .box, .front .box, .stage .box { padding: 0.4em 0.5em; }
+  .slide.is-board .slide-content { padding: 10px; }
+  .slide.is-board h2 { margin-bottom: 4px; }
+  .slide.is-board .lead { font-size: 0.85rem; line-height: 1.3; }
+  .dg { gap: 0.5em; }
+  .front .box small { display: none; }
+  .front { padding: 0.5em; }
+  .stages { grid-template-columns: 1fr 1fr; gap: 0.6em; }
+  .stage { gap: 0.3em; }
+  .stage h3 { font-size: 1em; min-height: 2.5em; }
+  .steps { grid-template-columns: 1fr 1fr; gap: 0.6em 1.3em; }
+  .steps > .box { padding: 0.4em 0.5em; }
+  .steps > .box + .box::before { left: -1.15em; }
+  .steps:not([style*="--n:4"]) > .box:nth-child(3n + 1)::before { content: "→"; }
+  .steps:not([style*="--n:4"]) > .box:nth-child(odd)::before { content: none; }
+  .tb, .tb tbody, .tb tr, .tb td { display: block; }
+  .tb thead { display: none; }
+  .tb tr { padding: 0.5em 0.6em; margin-bottom: 0.5em; border: 1px solid var(--line-strong); border-radius: 0.6em; }
+  .tb td { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 0.5em; padding: 0.2em 0; border: 0; }
+  .tb td:empty { display: none; }
+  .tb td::before { content: attr(data-label); font-weight: 600; color: var(--accent); font-size: 0.88em; }
+  .tb.is-money td:last-child { text-align: left; }
+  .tb .total { background: var(--hum-bg); }
+  .gantt { grid-template-columns: 9.5em repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .fronts { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.6em; }
+  .front > div { grid-template-columns: minmax(0, 1fr); }
+  .front h3 { font-size: 0.86em; letter-spacing: 0.03em; }
+}
+.dg-title, .dg-legend { font-size: 0.9em; }
+.tb th { font-size: 0.92em; }
+.tb.is-text, .tb ~ .stages .box small { font-size: 0.92em; }
+
+/* Poco alto: se recortan espacios antes que letra */
+@media (max-height: 660px) and (min-width: 561px), (min-width: 561px) and (max-aspect-ratio: 1 / 1) and (max-width: 1000px) and (max-height: 900px) {
+  .is-board .dg, .slide-figure > .dg { gap: 0.4em; padding: 2px; }
+  .is-board .box { padding: 0.32em 0.7em; }
+  .is-board .front { padding: 0.4em 0.5em; }
+  .is-board .front > div { gap: 0.35em; }
+  .is-board .front h3 { margin-bottom: 0.15em; }
+  .is-board .slide-content { padding: 10px 14px; }
+  .tb td { padding-block: 0.25em; }
+  .is-refs .slide-references { font-size: 0.72rem; line-height: 1.35; }
+  .is-refs .slide-references li { margin-bottom: 0.3em; }
+}

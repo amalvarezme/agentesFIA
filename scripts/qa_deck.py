@@ -8,7 +8,8 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else None
-SIZES = [("1920x1080", 1920, 1080, 0), ("1440x900", 1440, 900, 0), ("1366x768", 1366, 768, 0), ("1280x720", 1280, 720, 0), ("1024x768", 1024, 768, 0),
+SIZES = [("1920x1080", 1920, 1080, 0), ("1440x900", 1440, 900, 0), ("1366x768", 1366, 768, 0), ("1280x720", 1280, 720, 0), ("1024x768", 1024, 768, 0), ("1280x580", 1280, 580, 0), ("1100x540", 1100, 540, 0), ("860x860", 860, 860, 0),
+        
          ("820x1180", 820, 1180, 1), ("390x844", 390, 844, 1), ("360x640", 360, 640, 1), ("844x390", 844, 390, 1)]
 CHECK = """() => {
   const s = document.querySelector('.slide.is-active'), out = [], vw = innerWidth, stack = matchMedia('(max-aspect-ratio: 1/1) and (max-width: 1000px), (max-width: 560px)').matches, low = innerHeight < 560;
@@ -21,6 +22,12 @@ CHECK = """() => {
     if (e.scrollWidth > e.clientWidth + 1 && e.clientWidth) out.push('desborde horizontal ' + name(e));
     if (!stack && !low && e.scrollHeight > e.clientHeight + 1 && e.clientHeight) out.push('desborde vertical ' + (e.scrollHeight - e.clientHeight) + 'px ' + name(e));
   }
+  // Solapes entre bloques de texto (título, entradilla, lista, esquema, pie), en cualquier tamaño
+  const parts = [...s.querySelectorAll('h2,.lead,.slide-list,.dg > *,.fig-caption,.lanes .box,.data-table,.shot')].filter(vis);
+  for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) { if (parts[i].contains(parts[j]) || parts[j].contains(parts[i])) continue;
+    const a = parts[i].getBoundingClientRect(), b = parts[j].getBoundingClientRect();
+    if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2) out.push('solape ' + name(parts[i]) + ' / ' + name(parts[j])); }
+  if (/">|<abbr|title=/.test(s.innerText)) out.push('resto de código en el texto');
   const w = document.createTreeWalker(s, NodeFilter.SHOW_TEXT); let min = 99, minT = '';
   const clip = s.getBoundingClientRect();
   while (w.nextNode()) { const n = w.currentNode, e = n.parentElement; if (!n.textContent.trim() || !vis(e) && !e.closest('svg')) continue;

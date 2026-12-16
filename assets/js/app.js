@@ -149,8 +149,10 @@ function updateChrome() {
 // y horizontal corto (<560px de alto), donde la diapositiva hace scroll.
 const FIT_MIN_PX = 12;
 const FIT_STEP_PX = 0.5;
+const fitStackQuery = window.matchMedia("(max-width: 560px), (max-aspect-ratio: 1 / 1) and (max-width: 1000px)");
+const fitPhoneQuery = window.matchMedia("(max-width: 560px)");
 const fitSkipQuery = window.matchMedia(
-  "(max-width: 560px), (max-aspect-ratio: 1 / 1) and (max-width: 1000px), (max-height: 559px)"
+  "(max-width: 560px), (max-aspect-ratio: 1 / 1) and (max-width: 1000px), (max-height: 439px)"
 );
 
 function tableOverflows(table) {
@@ -161,19 +163,26 @@ function tableOverflows(table) {
   return over(wrapper) || over(figure) || over(content);
 }
 
-// Esquemas HTML (.dg): mismo criterio que las tablas, con piso de 11.5px.
+// Esquemas HTML (.dg): reduce la letra hasta que el esquema quepa en la pantalla.
+// En columna única se mide contra el borde visible de la diapositiva. Si ni con
+// el mínimo cabe en un celular, vuelve al tamaño normal y la diapositiva se desplaza.
+const FIT_DG_MIN_PX = 11.5;
 function fitDiagram(slide) {
+  const stacked = fitStackQuery.matches;
+  if (fitPhoneQuery.matches && !slide.matches(".is-flow, .is-board")) return;
   slide.querySelectorAll(".dg").forEach((dg) => {
     dg.style.fontSize = "";
-    if (fitSkipQuery.matches) return;
     const card = dg.closest(".slide-figure, .slide-content");
     const over = () =>
-      dg.scrollHeight > dg.clientHeight + 1 || card.scrollHeight > card.clientHeight + 1;
+      stacked
+        ? card.offsetTop + card.offsetHeight > slide.clientHeight
+        : dg.scrollHeight > dg.clientHeight + 1 || card.scrollHeight > card.clientHeight + 1;
     let px = parseFloat(getComputedStyle(dg).fontSize);
-    while (over() && px > 11.5) {
-      px = Math.max(11.5, px - FIT_STEP_PX);
+    while (over() && px > FIT_DG_MIN_PX) {
+      px = Math.max(FIT_DG_MIN_PX, px - FIT_STEP_PX);
       dg.style.fontSize = `${px}px`;
     }
+    if (over() && (stacked || fitSkipQuery.matches)) dg.style.fontSize = "";
   });
 }
 
@@ -203,7 +212,7 @@ function fitSlide(slide) {
     if (list) {
       list.style.fontSize = "";
       let px = parseFloat(getComputedStyle(list).fontSize);
-      while (el.scrollHeight > el.clientHeight + 1 && px > 13.5) {
+      while (el.scrollHeight > el.clientHeight + 1 && px > 12.5) {
         px -= FIT_STEP_PX;
         list.style.fontSize = `${px}px`;
       }
